@@ -1,0 +1,356 @@
+
+{% extends "base.html" %}
+
+{% block title %}Deteksi | RiceDetect{% endblock %}
+
+{% block content %}
+
+<section class="detection-section">
+
+    <div class="detection-header">
+        <span class="hero-label">RICEDETECT</span>
+        <h1>Deteksi Beras Merah</h1>
+        <p>
+            Unggah gambar beras merah untuk melakukan deteksi dan klasifikasi.
+        </p>
+    </div>
+
+    <div class="upload-card">
+
+        <div class="upload-icon">↑</div>
+
+        <h2>Unggah Gambar Beras</h2>
+
+        <p>
+            Pilih gambar beras merah dari perangkat Anda
+            untuk memulai proses deteksi.
+        </p>
+
+        <form action="{{ url_for('deteksi') }}"
+              method="POST"
+              enctype="multipart/form-data"
+              id="detection-form">
+
+            <label for="gambar" class="upload-area">
+
+                <span class="upload-symbol">＋</span>
+
+                <strong id="file-name">
+                    Pilih gambar untuk diunggah
+                </strong>
+
+                <small>JPG, JPEG, PNG, atau WEBP</small>
+
+                <input
+                    type="file"
+                    name="gambar"
+                    id="gambar"
+                    accept=".jpg,.jpeg,.png,.webp"
+                    required
+                >
+
+            </label>
+
+            <!-- Pesan kesalahan atau keberhasilan -->
+            <div id="check-status"
+                 class="check-status"
+                 role="status"
+                 aria-live="polite"
+                 style="display:none;">
+
+                <span id="status-icon"></span>
+
+                <div>
+                    <strong id="status-title"></strong>
+                    <p id="status-message"></p>
+                </div>
+
+            </div>
+
+            <!-- Preview hanya untuk gambar beras merah -->
+            <div id="image-preview"
+                 class="image-preview"
+                 style="display:none;">
+
+                <img id="preview-img"
+                     src=""
+                     alt="Preview gambar beras">
+
+            </div>
+
+            <button type="submit"
+                    class="btn-primary upload-button"
+                    id="submit-button"
+                    disabled>
+
+                Mulai Deteksi
+                <span>→</span>
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="detection-note">
+        <span>ⓘ</span>
+        Pastikan gambar terlihat jelas agar proses klasifikasi
+        dapat dilakukan dengan baik.
+    </div>
+
+</section>
+
+<style>
+.check-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    margin-top: 16px;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.check-status.success {
+    background: #ecfdf3;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.check-status.error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.check-status.loading {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.check-status #status-icon {
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.check-status strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.check-status p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#submit-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const inputGambar = document.getElementById("gambar");
+    const fileName = document.getElementById("file-name");
+    const preview = document.getElementById("image-preview");
+    const previewImg = document.getElementById("preview-img");
+
+    const status = document.getElementById("check-status");
+    const statusIcon = document.getElementById("status-icon");
+    const statusTitle = document.getElementById("status-title");
+    const statusMessage = document.getElementById("status-message");
+
+    const submitButton = document.getElementById("submit-button");
+    const form = document.getElementById("detection-form");
+
+    let gambarDiterima = false;
+    let nomorPemeriksaan = 0;
+    let previewURL = null;
+
+    function tampilkanStatus(jenis, judul, pesan, ikon) {
+
+        status.style.display = "flex";
+        status.className = "check-status " + jenis;
+
+        statusIcon.textContent = ikon;
+        statusTitle.textContent = judul;
+        statusMessage.textContent = pesan;
+    }
+
+    function hapusPreview() {
+
+        preview.style.display = "none";
+        previewImg.removeAttribute("src");
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+    }
+
+    function resetTampilan() {
+
+        gambarDiterima = false;
+
+        hapusPreview();
+
+        submitButton.disabled = true;
+    }
+
+    function tolakGambar(judul, pesan) {
+
+        gambarDiterima = false;
+
+        // Kosongkan file yang dipilih
+        inputGambar.value = "";
+
+        // Kembalikan tulisan unggah
+        fileName.textContent = "Pilih gambar untuk diunggah";
+
+        // Hilangkan seluruh preview
+        hapusPreview();
+
+        // Nonaktifkan tombol deteksi
+        submitButton.disabled = true;
+
+        // Tampilkan hanya pesan kesalahan
+        tampilkanStatus(
+            "error",
+            judul,
+            pesan,
+            "⚠"
+        );
+    }
+
+    inputGambar.addEventListener("change", async function () {
+
+        const file = inputGambar.files[0];
+        const pemeriksaanSekarang = ++nomorPemeriksaan;
+
+        resetTampilan();
+
+        if (!file) {
+            fileName.textContent = "Pilih gambar untuk diunggah";
+            status.style.display = "none";
+            return;
+        }
+
+        const formatDiizinkan = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!formatDiizinkan.includes(file.type)) {
+
+            tolakGambar(
+                "Format gambar tidak didukung!",
+                "Silakan gunakan gambar dengan format JPG, JPEG, PNG, atau WEBP."
+            );
+
+            return;
+        }
+
+        fileName.textContent = file.name;
+
+        tampilkanStatus(
+            "loading",
+            "Sedang memeriksa gambar...",
+            "Mohon tunggu, sistem sedang memeriksa gambar yang Anda pilih.",
+            "◌"
+        );
+
+        const dataGambar = new FormData();
+        dataGambar.append("gambar", file);
+
+        try {
+
+            const response = await fetch(
+                "{{ url_for('periksa_gambar') }}",
+                {
+                    method: "POST",
+                    body: dataGambar
+                }
+            );
+
+            const hasil = await response.json();
+
+            if (pemeriksaanSekarang !== nomorPemeriksaan) {
+                return;
+            }
+
+            if (!response.ok || !hasil.success) {
+
+                tolakGambar(
+                    "Pemeriksaan gagal!",
+                    hasil.message || "Gambar tidak dapat diperiksa. Silakan coba kembali."
+                );
+
+                return;
+            }
+
+            // JIKA BUKAN BERAS MERAH
+            if (!hasil.is_red_rice) {
+
+                tolakGambar(
+                    "Gambar bukan beras merah!",
+                    "Gambar yang Anda unggah bukan beras merah. Silakan pilih gambar beras merah untuk melanjutkan proses deteksi."
+                );
+
+                return;
+            }
+
+            // JIKA BERAS MERAH
+            gambarDiterima = true;
+
+            previewURL = URL.createObjectURL(file);
+            previewImg.src = previewURL;
+
+            preview.style.display = "block";
+
+            tampilkanStatus(
+                "success",
+                "Gambar berhasil diperiksa!",
+                "Gambar teridentifikasi sebagai beras merah. Anda dapat melanjutkan proses deteksi.",
+                "✓"
+            );
+
+            submitButton.disabled = false;
+
+        } catch (error) {
+
+            if (pemeriksaanSekarang !== nomorPemeriksaan) {
+                return;
+            }
+
+            tolakGambar(
+                "Terjadi kesalahan!",
+                "Sistem gagal memeriksa gambar. Silakan coba kembali."
+            );
+
+        }
+
+    });
+
+    form.addEventListener("submit", function (event) {
+
+        if (!gambarDiterima || !inputGambar.files.length) {
+
+            event.preventDefault();
+
+            tolakGambar(
+                "Gambar belum valid!",
+                "Silakan pilih gambar beras merah terlebih dahulu."
+            );
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

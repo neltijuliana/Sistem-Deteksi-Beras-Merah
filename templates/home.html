@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Home | RiceDetect{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="hero-label">
+            <span class="label-icon">♢</span>
+            Sistem Deteksi Berbasis CNN
+        </div>
+
+        
+        <h1>
+            Deteksi Perubahan Warna dan Tekstur
+            pada Beras Merah akibat Kontaminasi
+            menggunakan
+            <span>Convolutional Neural Network (CNN)</span>
+        </h1>
+
+        <p class="hero-description">
+            Sistem ini membantu mengidentifikasi kategori kontaminasi
+            pada beras merah berdasarkan perubahan warna dan tekstur
+            melalui proses klasifikasi menggunakan model CNN.
+        </p>
+
+        <a href="{{ url_for('deteksi') }}" class="btn-primary">
+            Mulai Deteksi
+            <span class="button-arrow">→</span>
+        </a>
+
+    </div>
+
+   
+</section>
+
+{% endblock %}

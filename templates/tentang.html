@@ -1,0 +1,109 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tentang | RiceDetect{% endblock %}
+
+{% block content %}
+
+<section class="about-section">
+
+    <div class="about-header">
+        <span class="hero-label">TENTANG SISTEM</span>
+
+        <h1>Mengenal RiceDetect</h1>
+
+        <p>
+            Sistem deteksi kontaminasi pada beras merah
+            menggunakan teknologi kecerdasan buatan.
+        </p>
+    </div>
+
+    <div class="about-card">
+
+        <div class="about-icon">R</div>
+
+        <h2>Apa itu RiceDetect?</h2>
+
+        <p>
+            RiceDetect merupakan sistem berbasis website yang
+            dirancang untuk membantu mengidentifikasi kondisi
+            beras merah berdasarkan gambar. Sistem ini menggunakan
+            metode Convolutional Neural Network (CNN) dengan
+            arsitektur ResNet50 untuk mengklasifikasikan gambar
+            ke dalam tiga kategori, yaitu Normal, Jamur, dan Kutu.
+        </p>
+
+    </div>
+
+    <div class="about-subtitle">
+        <h2>Teknologi yang Digunakan</h2>
+    </div>
+
+    <div class="technology-grid">
+
+        <div class="technology-card">
+            <div class="technology-icon">AI</div>
+            <h3>ResNet50</h3>
+            <p>
+                Arsitektur CNN yang digunakan untuk
+                melakukan klasifikasi gambar beras merah.
+            </p>
+        </div>
+
+        <div class="technology-card">
+            <div class="technology-icon">Py</div>
+            <h3>Python & Flask</h3>
+            <p>
+                Digunakan untuk mengelola backend dan
+                menghubungkan model dengan website.
+            </p>
+        </div>
+
+        <div class="technology-card">
+            <div class="technology-icon">WEB</div>
+            <h3>Web Technology</h3>
+            <p>
+                HTML, CSS, dan JavaScript digunakan
+                untuk membangun antarmuka sistem.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="about-categories">
+
+        <h2>Kategori Deteksi</h2>
+
+        <div class="category-list">
+
+            <div class="category-item">
+                <span class="category-dot normal"></span>
+                <div>
+                    <h3>Normal</h3>
+                    <p>Beras yang diklasifikasikan dalam kategori normal.</p>
+                </div>
+            </div>
+
+            <div class="category-item">
+                <span class="category-dot jamur"></span>
+                <div>
+                    <h3>Jamur</h3>
+                    <p>Beras yang diklasifikasikan dalam kategori jamur.</p>
+                </div>
+            </div>
+
+            <div class="category-item">
+                <span class="category-dot kutu"></span>
+                <div>
+                    <h3>Kutu</h3>
+                    <p>Beras yang diklasifikasikan dalam kategori kutu.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+
+# Virtual Environment
+.venv/
+.venv312/
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment Variables
+.env
+
+# Temporary Uploads
+uploads/*
+!uploads/.gitkeep
+
+# Testing Cache
+.pytest_cache/
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+data_pemeriksa/

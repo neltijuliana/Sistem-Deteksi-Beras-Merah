@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block title %}Hasil Deteksi | RiceDetect{% endblock %}
+
+{% block content %}
+
+<section class="result-section">
+
+    <div class="result-header">
+        <span class="hero-label">HASIL ANALISIS CNN</span>
+
+        <h1>Hasil Deteksi Beras Merah</h1>
+
+        <p>
+            Berikut merupakan hasil klasifikasi berdasarkan
+            gambar beras merah yang telah diunggah.
+        </p>
+    </div>
+
+    <div class="result-card">
+
+        <div class="result-image">
+            <img
+                src="{{ url_for('uploaded_file', filename=filename) }}"
+                alt="Gambar beras merah yang dianalisis"
+            >
+        </div>
+
+        <div class="result-information">
+
+            <span class="result-label">HASIL KLASIFIKASI</span>
+
+            <h2>{{ result.predicted_class }}</h2>
+
+            <p class="confidence-text">
+                Tingkat keyakinan prediksi
+            </p>
+
+            <div class="confidence-value">
+                {{ "%.2f"|format(result.confidence) }}%
+            </div>
+
+            <div class="probability-section">
+
+                <h3>Probabilitas Setiap Kelas</h3>
+
+                {% for class_name, probability in result.probabilities.items() %}
+
+                <div class="probability-item">
+
+                    <div class="probability-info">
+                        <span>{{ class_name }}</span>
+                        <span>{{ "%.2f"|format(probability) }}%</span>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div
+                            class="progress-fill"
+                            style="width: {{ probability }}%;"
+                        ></div>
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="result-actions">
+
+        <a href="{{ url_for('deteksi') }}" class="btn-primary">
+            Deteksi Ulang
+            <span>↻</span>
+        </a>
+
+        <a href="{{ url_for('home') }}" class="btn-secondary">
+            Kembali ke Home
+        </a>
+
+    </div>
+
+    <p class="result-disclaimer">
+        Hasil klasifikasi merupakan prediksi berdasarkan model CNN
+        dan gambar yang diberikan.
+    </p>
+
+</section>
+
+{% endblock %}
